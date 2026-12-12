@@ -8,6 +8,7 @@ import { ArrowUpRight } from "lucide-react";
 import { LocalTime } from "./LocalTime";
 import { usePortfolioData } from "./PortfolioDataProvider";
 import { ProjectMedia } from "./ProjectMedia";
+import { isVideoMediaUrl } from "@/lib/media";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -16,17 +17,47 @@ export function HeroSection() {
   const containerRef = useRef<HTMLElement>(null);
   const reelWrapRef = useRef<HTMLDivElement>(null);
   const mosaicTrackRef = useRef<HTMLDivElement>(null);
+  const reelMediaRefs = useRef<(HTMLElement | null)[]>([]);
   const [activeReelIdx, setActiveReelIdx] = useState(0);
 
-  // Cycle the featured showcase frame
+  const advanceReel = () => {
+    if (SELECTED_PROJECTS.length <= 1) return;
+    setActiveReelIdx((prev) => (prev + 1) % SELECTED_PROJECTS.length);
+  };
+
+  // Smart showreel pacing:
+  // - Image slides auto-advance after 3.4s.
+  // - Video slides restart from 0:00, pause background videos, and wait until
+  //   the video finishes (`onEnded`) before advancing to the next project.
   useEffect(() => {
+    const count = SELECTED_PROJECTS.length;
+    if (count === 0) return;
+
+    const currentIdx = activeReelIdx % count;
+    const currentProject = SELECTED_PROJECTS[currentIdx];
+    const currentIsVideo = isVideoMediaUrl(currentProject?.image);
+
+    reelMediaRefs.current.forEach((el, idx) => {
+      if (!(el instanceof HTMLVideoElement)) return;
+      if (idx === currentIdx) {
+        el.currentTime = 0;
+        const playPromise = el.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {});
+        }
+      } else {
+        el.pause();
+      }
+    });
+
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || SELECTED_PROJECTS.length === 0) return;
-    const id = window.setInterval(() => {
-      setActiveReelIdx((prev) => (prev + 1) % SELECTED_PROJECTS.length);
+    if (reduced || count <= 1 || currentIsVideo) return;
+
+    const id = window.setTimeout(() => {
+      setActiveReelIdx((prev) => (prev + 1) % count);
     }, 3400);
-    return () => window.clearInterval(id);
-  }, [SELECTED_PROJECTS.length]);
+    return () => window.clearTimeout(id);
+  }, [activeReelIdx, SELECTED_PROJECTS]);
 
   useGSAP(
     () => {
@@ -185,8 +216,23 @@ export function HeroSection() {
                 }`}
               >
                 <ProjectMedia
+                  ref={(el) => {
+                    reelMediaRefs.current[idx] = el;
+                  }}
                   src={proj.image}
                   alt={`${proj.name} — ${proj.summary}`}
+                  autoPlay={idx === activeReelIdx % SELECTED_PROJECTS.length}
+                  loop={SELECTED_PROJECTS.length <= 1}
+                  onEnded={() => {
+                    if (idx === activeReelIdx % SELECTED_PROJECTS.length) {
+                      advanceReel();
+                    }
+                  }}
+                  onError={() => {
+                    if (idx === activeReelIdx % SELECTED_PROJECTS.length) {
+                      window.setTimeout(advanceReel, 3400);
+                    }
+                  }}
                   className={
                     proj.imageFit === "contain-dark"
                       ? "w-full h-auto max-h-full object-contain rounded-md border border-white/10"
