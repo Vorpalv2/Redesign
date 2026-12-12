@@ -332,7 +332,7 @@ export function CapabilitiesDesktopSection() {
 
   const [manualFlipMap, setManualFlipMap] = useState<Record<string, boolean>>({});
   const [pricingMinimized, setPricingMinimized] = useState(false);
-  const [pricingPos, setPricingPos] = useState({ x: 24, y: -52, z: 36 });
+  const [pricingPos, setPricingPos] = useState({ x: 24, y: -76, z: 36 });
 
   const [openWindows, setOpenWindows] = useState<DesktopWindowId[]>(["faq"]);
   const [winPos, setWinPos] = useState<Record<DesktopWindowId, WindowPos>>({
@@ -342,9 +342,10 @@ export function CapabilitiesDesktopSection() {
     stack: { x: 400, y: 100, z: 34 },
   });
 
-  const [dateTimeLabel, setDateTimeLabel] = useState("Fri, Dec 11   9:00 PM");
+  const [dateTimeLabel, setDateTimeLabel] = useState("Sat Dec 12  5:30 PM");
+  const [iosTimeLabel, setIosTimeLabel] = useState("5:30");
 
-  // Live IST taskbar clock
+  // Live IST clock for macOS Menu Bar & iOS Status Bar
   useEffect(() => {
     const updateClock = () => {
       try {
@@ -354,22 +355,26 @@ export function CapabilitiesDesktopSection() {
           weekday: "short",
           month: "short",
           day: "numeric",
-        }).format(now);
+        })
+          .format(now)
+          .replace(",", "");
         const timePart = new Intl.DateTimeFormat("en-US", {
           timeZone: PROFILE.timezone,
           hour: "numeric",
           minute: "2-digit",
           hour12: true,
         }).format(now);
-        setDateTimeLabel(`${datePart}   ${timePart}`);
+        setDateTimeLabel(`${datePart}  ${timePart}`);
+        setIosTimeLabel(timePart.replace(/\s?(AM|PM)$/i, ""));
       } catch {
         setDateTimeLabel("New Delhi · IST");
+        setIosTimeLabel("9:41");
       }
     };
     updateClock();
     const id = window.setInterval(updateClock, 15000);
     return () => window.clearInterval(id);
-  }, []);
+  }, [PROFILE.timezone]);
 
   // Measure viewport & drive 60fps scroll progress across the 4 phases
   useEffect(() => {
@@ -700,6 +705,54 @@ export function CapabilitiesDesktopSection() {
                   className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/25 pointer-events-none"
                 />
 
+                {/* Top Apple System Bar: iOS Status Bar (iPhone) vs macOS Menu Bar (MacBook) */}
+                {isCompactScreen ? (
+                  <div className="relative z-40 w-full px-6 pt-3.5 pb-1 flex items-center justify-between text-white select-none pointer-events-none">
+                    <span className="font-sans text-[13px] font-semibold tracking-tight tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
+                      {iosTimeLabel}
+                    </span>
+                    <div className="flex items-center gap-1.5 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
+                      {/* Cellular Signal Bars */}
+                      <span className="inline-flex items-end gap-[1.5px] h-[10px]">
+                        <span className="w-[2.5px] h-[4px] bg-white rounded-[0.5px]" />
+                        <span className="w-[2.5px] h-[6px] bg-white rounded-[0.5px]" />
+                        <span className="w-[2.5px] h-[8px] bg-white rounded-[0.5px]" />
+                        <span className="w-[2.5px] h-[10px] bg-white rounded-[0.5px]" />
+                      </span>
+                      <Wifi className="w-3.5 h-3.5" strokeWidth={2.2} />
+                      {/* iOS Battery Pill */}
+                      <span className="inline-flex items-center gap-[1px]">
+                        <span className="w-[20px] h-[10px] rounded-[3px] border border-white/90 p-[1.5px] flex items-center">
+                          <span className="w-full h-full bg-white rounded-[1px]" />
+                        </span>
+                        <span className="w-[1.5px] h-[4px] bg-white/80 rounded-r-[1px]" />
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="relative z-40 w-full h-7 px-4 bg-black/28 backdrop-blur-2xl border-b border-white/10 text-white flex items-center justify-between text-[12px] font-sans select-none">
+                    <div className="flex items-center gap-4">
+                      <span className="inline-flex items-center gap-2 font-semibold tracking-[-0.01em]">
+                        <span className="w-2.5 h-2.5 rounded-full bg-crimson shadow-[0_0_8px_rgba(207,24,48,0.8)] inline-block" />
+                        <span>Aakash OS</span>
+                      </span>
+                      <span className="opacity-85 hidden lg:inline">Finder</span>
+                      <span className="opacity-75 hidden lg:inline">File</span>
+                      <span className="opacity-75 hidden lg:inline">Edit</span>
+                      <span className="opacity-75 hidden xl:inline">View</span>
+                      <span className="opacity-75 hidden xl:inline">Window</span>
+                    </div>
+                    <div className="flex items-center gap-3.5 opacity-95 shrink-0">
+                      <Wifi className="w-3.5 h-3.5" strokeWidth={2} />
+                      <Search className="w-3.5 h-3.5" strokeWidth={2} />
+                      <BatteryFull className="w-4 h-4" strokeWidth={1.9} />
+                      <span className="font-medium tracking-[-0.01em] tabular-nums">
+                        {dateTimeLabel}
+                      </span>
+                    </div>
+                  </div>
+                )}
+
                 {/* Right-Edge Desktop Icons Column */}
                 <div className="absolute top-16 lg:top-20 right-3 lg:right-6 z-20 flex flex-col items-end gap-3 lg:gap-3.5">
                   {DESKTOP_ICONS.map((icon) => {
@@ -911,31 +964,131 @@ export function CapabilitiesDesktopSection() {
                   )}
                 </div>
 
-                {/* Bottom Retro OS Status Bar */}
-                <div
-                  className={`relative z-40 w-full bg-black/45 backdrop-blur-md text-white flex items-center justify-between text-[11px] font-mono ${
-                    isCompactScreen
-                      ? "px-5 h-11 pb-2.5"
-                      : "px-4 md:px-7 h-9"
-                  }`}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 bg-crimson rounded-full inline-block shrink-0" />
-                    <span className="tracking-wider uppercase opacity-90 truncate">
-                      AAKASH OS
-                    </span>
+                {/* Bottom Apple Floating Glass Dock: iOS Dock (iPhone) vs macOS Dock (MacBook) */}
+                {isCompactScreen ? (
+                  <div className="relative z-40 w-full flex justify-center px-4 pb-6 pt-1 pointer-events-none">
+                    <div className="pointer-events-auto flex items-center justify-between gap-3.5 px-4 py-2.5 rounded-[26px] bg-white/22 backdrop-blur-2xl border border-white/30 shadow-[0_12px_36px_rgba(0,0,0,0.28)]">
+                      {[
+                        {
+                          id: "pricing" as const,
+                          label: "Capabilities",
+                          bg: "from-[#38BDF8] to-[#0284C7]",
+                          icon: <Compass className="w-6 h-6 text-white" strokeWidth={1.9} />,
+                        },
+                        {
+                          id: "repos" as const,
+                          label: "Repos",
+                          bg: "from-[#60A5FA] to-[#2563EB]",
+                          icon: <FolderOpen className="w-6 h-6 text-white" strokeWidth={1.9} />,
+                        },
+                        {
+                          id: "faq" as const,
+                          label: "FAQ",
+                          bg: "from-[#FBBF24] to-[#EA580C]",
+                          icon: <FileText className="w-6 h-6 text-white" strokeWidth={1.9} />,
+                        },
+                        {
+                          id: "stack" as const,
+                          label: "Stack",
+                          bg: "from-[#334155] to-[#0F172A]",
+                          icon: <FileCode2 className="w-6 h-6 text-white" strokeWidth={1.9} />,
+                        },
+                      ].map((app) => (
+                        <button
+                          key={app.id}
+                          type="button"
+                          onClick={() => openOrFocusWindow(app.id)}
+                          aria-label={`Open ${app.label}`}
+                          className={`w-12 h-12 rounded-[13px] bg-gradient-to-b ${app.bg} shadow-[0_4px_12px_rgba(0,0,0,0.28)] border border-white/25 flex items-center justify-center active:scale-90 transition-transform cursor-pointer`}
+                        >
+                          {app.icon}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  <div className="flex items-center gap-3 opacity-95 shrink-0">
-                    {!isCompactScreen && (
-                      <>
-                        <BatteryFull className="w-4 h-4 hidden sm:inline" strokeWidth={1.8} />
-                        <Wifi className="w-4 h-4 hidden sm:inline" strokeWidth={1.8} />
-                      </>
-                    )}
-                    <Search className="w-3.5 h-3.5" strokeWidth={1.9} />
-                    <span className="tabular-nums">{dateTimeLabel}</span>
+                ) : (
+                  <div className="relative z-40 w-full flex justify-center pb-2.5 pt-1 pointer-events-none">
+                    <div className="pointer-events-auto flex items-end gap-2 px-3 py-1.5 rounded-[18px] bg-white/20 backdrop-blur-2xl border border-white/30 shadow-[0_14px_40px_rgba(0,0,0,0.34)]">
+                      {[
+                        {
+                          id: "pricing" as const,
+                          label: "Capabilities",
+                          bg: "from-[#38BDF8] to-[#0284C7]",
+                          active: !pricingMinimized,
+                          icon: <Compass className="w-5 h-5 text-white" strokeWidth={1.9} />,
+                        },
+                        {
+                          id: "repos" as const,
+                          label: "Repos.dir",
+                          bg: "from-[#60A5FA] to-[#2563EB]",
+                          active: openWindows.includes("repos"),
+                          icon: <FolderOpen className="w-5 h-5 text-white" strokeWidth={1.9} />,
+                        },
+                        {
+                          id: "faq" as const,
+                          label: "FAQ.md",
+                          bg: "from-[#FBBF24] to-[#EA580C]",
+                          active: openWindows.includes("faq"),
+                          icon: <FileText className="w-5 h-5 text-white" strokeWidth={1.9} />,
+                        },
+                        {
+                          id: "stack" as const,
+                          label: "Stack.json",
+                          bg: "from-[#334155] to-[#0F172A]",
+                          active: openWindows.includes("stack"),
+                          icon: <FileCode2 className="w-5 h-5 text-white" strokeWidth={1.9} />,
+                        },
+                      ].map((app) => (
+                        <button
+                          key={app.id}
+                          type="button"
+                          onClick={() => openOrFocusWindow(app.id)}
+                          aria-label={`Open ${app.label}`}
+                          title={app.label}
+                          className="group relative flex flex-col items-center cursor-pointer"
+                        >
+                          <span className="pointer-events-none absolute -top-8 px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-white text-[10.5px] font-sans whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                            {app.label}
+                          </span>
+                          <span
+                            className={`w-10 h-10 rounded-[10px] bg-gradient-to-b ${app.bg} border border-white/25 shadow-[0_4px_12px_rgba(0,0,0,0.3)] flex items-center justify-center transition-transform duration-200 group-hover:-translate-y-1.5 group-hover:scale-110`}
+                          >
+                            {app.icon}
+                          </span>
+                          <span
+                            className={`mt-1 w-1 h-1 rounded-full bg-white transition-opacity ${
+                              app.active ? "opacity-95" : "opacity-0"
+                            }`}
+                          />
+                        </button>
+                      ))}
+
+                      <div className="w-px h-8 bg-white/25 mx-1 mb-1.5" aria-hidden="true" />
+
+                      <button
+                        type="button"
+                        onClick={() => openOrFocusWindow("portrait")}
+                        aria-label="Open Aakash.jpg"
+                        title="Aakash.jpg"
+                        className="group relative flex flex-col items-center cursor-pointer"
+                      >
+                        <span className="pointer-events-none absolute -top-8 px-2 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-white text-[10.5px] font-sans whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity">
+                          Aakash.jpg
+                        </span>
+                        <img
+                          src={PROFILE.portraitUrl}
+                          alt="Aakash"
+                          className="w-10 h-10 rounded-[10px] object-cover object-top border border-white/40 shadow-[0_4px_12px_rgba(0,0,0,0.3)] transition-transform duration-200 group-hover:-translate-y-1.5 group-hover:scale-110"
+                        />
+                        <span
+                          className={`mt-1 w-1 h-1 rounded-full bg-white transition-opacity ${
+                            openWindows.includes("portrait") ? "opacity-95" : "opacity-0"
+                          }`}
+                        />
+                      </button>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
 
               {/* ============================================================
@@ -951,7 +1104,7 @@ export function CapabilitiesDesktopSection() {
                     ? pricingMinimized
                       ? "translate(65vw, -35vh) scale(0)"
                       : `translate(${isCompactScreen ? 12 : pricingPos.x}px, ${
-                          isCompactScreen ? -48 : pricingPos.y
+                          isCompactScreen ? -96 : pricingPos.y
                         }px) scale(${isCompactScreen ? 0.44 : pricingScaleTarget})`
                     : "translate(0px, 0px) scale(1)",
                   opacity: isScaledDown && pricingMinimized ? 0 : 1,
