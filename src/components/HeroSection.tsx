@@ -218,7 +218,7 @@ export function HeroSection() {
       <div className="hero-reel-stage relative w-full flex justify-center pt-1 pb-12 md:pb-20">
         <div
           ref={reelWrapRef}
-          className="hero-reel-pop relative mx-auto overflow-hidden bg-obsidian text-white shadow-[0_30px_90px_rgba(20,20,20,0.22)] w-full md:w-[560px]"
+          className="hero-reel-pop relative mx-auto overflow-hidden bg-obsidian text-white w-full md:w-[560px]"
         >
           {/* Main Full-Bleed Active Showreel Viewport */}
           <div className="relative aspect-[16/10] sm:aspect-[16/9] max-h-[84vh] w-full overflow-hidden">
