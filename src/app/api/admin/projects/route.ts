@@ -3,8 +3,27 @@ import { revalidatePath } from "next/cache";
 import { asc, eq } from "drizzle-orm";
 import { getAdminSession } from "@/lib/auth";
 import { getDb } from "@/db";
-import { projects } from "@/db/schema";
+import { projects, siteProfile } from "@/db/schema";
 import { deletePortfolioBlob } from "@/lib/blob";
+
+async function safeDeleteUnusedBlob(url: string) {
+  if (!url) return;
+  const db = getDb();
+  const [profileRefs, projectRefs] = await Promise.all([
+    db
+      .select({ id: siteProfile.id })
+      .from(siteProfile)
+      .where(eq(siteProfile.portraitUrl, url))
+      .limit(1),
+    db
+      .select({ id: projects.id })
+      .from(projects)
+      .where(eq(projects.imageUrl, url))
+      .limit(1),
+  ]);
+  if (profileRefs.length > 0 || projectRefs.length > 0) return;
+  await deletePortfolioBlob(url).catch(() => {});
+}
 
 function slugify(input: string): string {
   return (
@@ -164,7 +183,7 @@ export async function PUT(request: Request) {
     await db.update(projects).set(updated).where(eq(projects.id, id));
 
     if (prevImage && nextImage && prevImage !== nextImage) {
-      await deletePortfolioBlob(prevImage).catch(() => {});
+      await safeDeleteUnusedBlob(prevImage);
     }
 
     revalidatePath("/");
@@ -204,7 +223,7 @@ export async function DELETE(request: Request) {
     await db.delete(projects).where(eq(projects.id, id));
 
     if (existing[0]?.imageUrl) {
-      await deletePortfolioBlob(existing[0].imageUrl).catch(() => {});
+      await safeDeleteUnusedBlob(existing[0].imageUrl);
     }
 
     revalidatePath("/");

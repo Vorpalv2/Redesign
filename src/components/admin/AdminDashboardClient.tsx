@@ -235,7 +235,7 @@ export function AdminDashboardClient({
         tags: ["NEXT.JS", "TYPESCRIPT"],
         summary: "Short editorial summary of what you built and shipped.",
         architectureNote: "",
-        imageUrl: profile.portraitUrl,
+        imageUrl: "/images/desktop-wallpaper.jpg",
         githubUrl: profile.githubUrl || "https://github.com/Vorpalv2",
         liveUrl: "",
         contactAction: false,
