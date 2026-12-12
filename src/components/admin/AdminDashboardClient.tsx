@@ -315,6 +315,7 @@ export function AdminDashboardClient({
           setTwoFactorEnabled(true);
           setSecPassword("");
           setSecMessage("Email OTP 2FA enabled! Next sign-in will email a 6-digit code.");
+          router.refresh();
         }
       } else {
         const res = await authClient.twoFactor.disable({ password: secPassword });
@@ -324,6 +325,7 @@ export function AdminDashboardClient({
           setTwoFactorEnabled(false);
           setSecPassword("");
           setSecMessage("Email OTP 2FA disabled.");
+          router.refresh();
         }
       }
     } finally {

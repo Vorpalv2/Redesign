@@ -57,6 +57,7 @@ function createAuth() {
     plugins: [
       twoFactor({
         issuer: "Aakash Portfolio",
+        skipVerificationOnEnable: true,
         otpOptions: {
           async sendOTP({ user, otp }) {
             await sendOtpEmail(user.email, otp);
