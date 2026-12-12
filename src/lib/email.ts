@@ -20,16 +20,21 @@ function getFromAddress(): string {
   );
 }
 
+function getDeliveryRecipient(defaultTo: string): string {
+  return (process.env.RESEND_TO_EMAIL?.trim() || defaultTo).trim().toLowerCase();
+}
+
 export async function sendOtpEmail(to: string, otp: string) {
   const resend = getResendClient();
+  const recipient = getDeliveryRecipient(to);
   if (!resend) {
-    console.warn(`[Email OTP] RESEND_API_KEY missing. Dev OTP for ${to}: ${otp}`);
+    console.warn(`[Email OTP] RESEND_API_KEY missing. Dev OTP for ${recipient}: ${otp}`);
     return { sent: false };
   }
 
-  await resend.emails.send({
+  const res = await resend.emails.send({
     from: getFromAddress(),
-    to,
+    to: recipient,
     subject: `${otp} — Your Aakash Admin 2FA Code`,
     html: `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 460px; margin: 0 auto; padding: 28px; border: 1px solid #f0d4d8; background: #ffffff; color: #141414;">
@@ -44,6 +49,11 @@ export async function sendOtpEmail(to: string, otp: string) {
     `,
   });
 
+  if (res.error) {
+    console.error("[Email OTP] Resend error:", res.error);
+    throw new Error(res.error.message || "Failed to send 2FA email via Resend.");
+  }
+
   return { sent: true };
 }
 
@@ -54,7 +64,7 @@ export async function sendContactNotification(params: {
   message: string;
 }) {
   const resend = getResendClient();
-  const to = getAdminEmail();
+  const to = getDeliveryRecipient(getAdminEmail());
 
   if (!resend) {
     console.warn(
@@ -70,7 +80,7 @@ export async function sendContactNotification(params: {
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
 
-  await resend.emails.send({
+  const res = await resend.emails.send({
     from: getFromAddress(),
     to,
     replyTo: params.email,
@@ -87,6 +97,11 @@ export async function sendContactNotification(params: {
       </div>
     `,
   });
+
+  if (res.error) {
+    console.error("[Contact] Resend error:", res.error);
+    return { sent: false, error: res.error.message };
+  }
 
   return { sent: true };
 }
