@@ -1,0 +1,253 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #ffffff;
+  --color-crimson: #cf1830;
+  --color-crimson-deep: #ae1227;
+  --color-crimson-soft: rgba(207, 24, 48, 0.12);
+  --color-obsidian: #141414;
+  --color-surface: #f6f6f6;
+  --color-sky-start: #6db3f8;
+  --color-sky-mid: #a7d2fc;
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), Georgia, Cambria, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    background-color: #ffffff;
+    color: #cf1830;
+    scroll-behavior: auto;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #cf1830;
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: #cf1830;
+    color: #ffffff;
+  }
+
+  :focus-visible {
+    outline: 2px solid #cf1830;
+    outline-offset: 3px;
+  }
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f2f2f2;
+}
+::-webkit-scrollbar-thumb {
+  background: #cf1830;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #ae1227;
+}
+
+/* Directional underline wipe (reversing origin on hover) */
+.nav-wipe {
+  position: relative;
+  display: inline-block;
+}
+.nav-wipe::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.45s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.nav-wipe:hover::after,
+.nav-wipe:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: 0% 50%;
+}
+
+/* Rotating crimson diamond pulse indicator */
+@keyframes diamond-pulse {
+  0% {
+    transform: rotate(45deg) scale(1);
+    box-shadow: 0 0 0 0 rgba(207, 24, 48, 0.45);
+  }
+  50% {
+    transform: rotate(90deg) scale(1.12);
+    box-shadow: 0 0 0 6px rgba(207, 24, 48, 0);
+  }
+  100% {
+    transform: rotate(135deg) scale(1);
+    box-shadow: 0 0 0 0 rgba(207, 24, 48, 0);
+  }
+}
+
+.pulse-diamond {
+  width: 9px;
+  height: 9px;
+  background-color: #cf1830;
+  display: inline-block;
+  animation: diamond-pulse 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes diamond-pulse-white {
+  0% {
+    transform: rotate(45deg) scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55);
+  }
+  50% {
+    transform: rotate(90deg) scale(1.15);
+    box-shadow: 0 0 0 5px rgba(255, 255, 255, 0);
+  }
+  100% {
+    transform: rotate(135deg) scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+  }
+}
+
+.pulse-diamond-white {
+  width: 8px;
+  height: 8px;
+  background-color: #ffffff;
+  display: inline-block;
+  animation: diamond-pulse-white 2s linear infinite;
+}
+
+/* Oval editorial pill badge */
+.oval-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.42rem 1.75rem;
+  border-radius: 9999px;
+  border: 1px solid currentColor;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+/* 3D card flip helpers */
+.perspective-1200 {
+  perspective: 1200px;
+}
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Perforated ticket notch divider */
+.ticket-divider {
+  position: relative;
+  border-top: 2px dashed rgba(207, 24, 48, 0.35);
+}
+.ticket-divider::before,
+.ticket-divider::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background-color: #96c8fb;
+}
+.ticket-divider::before {
+  left: -11px;
+}
+.ticket-divider::after {
+  right: -11px;
+}
+
+/* Marquee explore badge */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 10s linear infinite;
+}
+
+/* Barcode subtle shimmer */
+@keyframes barcode-scan {
+  0%, 100% {
+    opacity: 0.88;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.barcode-bar {
+  animation: barcode-scan 2.4s ease-in-out infinite;
+}
+
+/* Thought-bubble spring pop animations */
+@keyframes thought-bubble-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes thought-dot-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.25) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-thought-bubble {
+  animation: thought-bubble-pop 0.42s cubic-bezier(0.22, 1.32, 0.36, 1) both;
+}
+
+.animate-thought-dot {
+  animation: thought-dot-pop 0.34s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+
+/* Reduced motion safeguards */
+@media (prefers-reduced-motion: reduce) {
+  .pulse-diamond,
+  .animate-marquee,
+  .barcode-bar,
+  .animate-thought-bubble,
+  .animate-thought-dot {
+    animation: none !important;
+  }
+  .nav-wipe::after {
+    transition: none !important;
+  }
+}
