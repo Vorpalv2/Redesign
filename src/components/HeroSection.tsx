@@ -17,6 +17,8 @@ export function HeroSection() {
   const containerRef = useRef<HTMLElement>(null);
   const reelWrapRef = useRef<HTMLDivElement>(null);
   const mosaicTrackRef = useRef<HTMLDivElement>(null);
+  const mosaicScrollRef = useRef<HTMLDivElement>(null);
+  const mosaicCardRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const reelMediaRefs = useRef<(HTMLElement | null)[]>([]);
   const [activeReelIdx, setActiveReelIdx] = useState(0);
 
@@ -51,6 +53,22 @@ export function HeroSection() {
     });
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Smoothly slide the single-row filmstrip horizontally to focus the active card
+    // (uses container.scrollTo instead of scrollIntoView so vertical page scroll is never hijacked)
+    const scroller = mosaicScrollRef.current;
+    const activeCard = mosaicCardRefs.current[currentIdx];
+    if (scroller && activeCard) {
+      const targetLeft =
+        activeCard.offsetLeft -
+        scroller.clientWidth / 2 +
+        activeCard.offsetWidth / 2;
+      scroller.scrollTo({
+        left: Math.max(0, targetLeft),
+        behavior: reduced ? "auto" : "smooth",
+      });
+    }
+
     if (reduced || count <= 1 || currentIsVideo) return;
 
     const id = window.setTimeout(() => {
@@ -290,34 +308,54 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Expanded Dark Multi-Card Mosaic Strip (echoes desktop/sheet_01 row 4 showcase grid!) */}
+          {/* Single-Row Auto-Scrolling Filmstrip synced to the active Showreel project */}
           <div
             ref={mosaicTrackRef}
-            className="hidden md:grid grid-cols-5 gap-3 px-6 pb-8 pt-4 bg-obsidian border-t border-white/10"
+            className="hidden md:block relative bg-obsidian border-t border-white/10"
           >
-            {SELECTED_PROJECTS.map((proj, idx) => (
-              <button
-                key={proj.id}
-                type="button"
-                onClick={() => setActiveReelIdx(idx)}
-                className={`group text-left overflow-hidden bg-[#1D1D1D] border transition-all cursor-pointer ${
-                  idx === activeReelIdx
-                    ? "border-crimson"
-                    : "border-white/10 opacity-70 hover:opacity-100"
-                }`}
-              >
-                <div className="aspect-[16/10] w-full overflow-hidden">
-                  <ProjectMedia
-                    src={proj.image}
-                    alt={proj.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                </div>
-                <div className="px-3 py-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-white/80">
-                  <span className="truncate">{proj.index} {proj.name}</span>
-                </div>
-              </button>
-            ))}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 w-10 z-10 bg-gradient-to-r from-obsidian to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 right-0 w-10 z-10 bg-gradient-to-l from-obsidian to-transparent"
+            />
+
+            <div
+              ref={mosaicScrollRef}
+              className="flex flex-nowrap gap-3.5 px-6 pb-8 pt-5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {SELECTED_PROJECTS.map((proj, idx) => {
+                const isActive = idx === activeReelIdx % SELECTED_PROJECTS.length;
+                return (
+                  <button
+                    key={proj.id}
+                    ref={(el) => {
+                      mosaicCardRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    onClick={() => setActiveReelIdx(idx)}
+                    className={`group shrink-0 w-[235px] lg:w-[265px] xl:w-[285px] text-left overflow-hidden bg-[#1D1D1D] border transition-all duration-300 cursor-pointer ${
+                      isActive
+                        ? "border-crimson opacity-100 scale-[1.02] shadow-[0_0_24px_rgba(207,24,48,0.22)]"
+                        : "border-white/10 opacity-55 hover:opacity-95"
+                    }`}
+                  >
+                    <div className="aspect-[16/10] w-full overflow-hidden">
+                      <ProjectMedia
+                        src={proj.image}
+                        alt={proj.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                    </div>
+                    <div className="px-3 py-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-white/85">
+                      <span className="truncate">{proj.index} {proj.name}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
