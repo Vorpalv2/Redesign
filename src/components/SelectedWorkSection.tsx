@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { ArrowUpRight, Code2, Mail } from "lucide-react";
 import { usePortfolioData } from "./PortfolioDataProvider";
+import { ProjectMedia } from "./ProjectMedia";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -92,7 +93,7 @@ export function SelectedWorkSection() {
 
   // Mobile interactive bottom-right corner wipe refs
   const mobileMaskRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const mobileImgRefs = useRef<(HTMLImageElement | null)[]>([]);
+  const mobileImgRefs = useRef<(HTMLElement | null)[]>([]);
   const mobileAnimatingRef = useRef(false);
   const touchStartRef = useRef({ x: 0, y: 0 });
 
@@ -108,8 +109,8 @@ export function SelectedWorkSection() {
         const items = gsap.utils.toArray<HTMLElement>(".work-item", track);
         const masks = gsap.utils.toArray<HTMLElement>(".slide-mask", track);
         const images = masks
-          .map((m) => m.querySelector("img"))
-          .filter((img): img is HTMLImageElement => Boolean(img));
+          .map((m) => m.querySelector<HTMLElement>("img, video"))
+          .filter((el): el is HTMLElement => Boolean(el));
 
         if (!items.length || !masks.length || images.length !== masks.length) {
           return;
@@ -399,7 +400,7 @@ export function SelectedWorkSection() {
                 }`}
                 style={{ zIndex: idx + 1 }}
               >
-                <img
+                <ProjectMedia
                   src={project.image}
                   alt={`${project.name} project showcase`}
                   className={
@@ -533,7 +534,7 @@ export function SelectedWorkSection() {
                 clipPath: idx <= activeIndex ? FULL : HIDDEN,
               }}
             >
-              <img
+              <ProjectMedia
                 ref={(el) => {
                   mobileImgRefs.current[idx] = el;
                 }}

@@ -7,6 +7,7 @@ import { useGSAP } from "@gsap/react";
 import { ArrowUpRight } from "lucide-react";
 import { LocalTime } from "./LocalTime";
 import { usePortfolioData } from "./PortfolioDataProvider";
+import { ProjectMedia } from "./ProjectMedia";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -183,7 +184,7 @@ export function HeroSection() {
                     : ""
                 }`}
               >
-                <img
+                <ProjectMedia
                   src={proj.image}
                   alt={`${proj.name} — ${proj.summary}`}
                   className={
@@ -260,7 +261,7 @@ export function HeroSection() {
                 }`}
               >
                 <div className="aspect-[16/10] w-full overflow-hidden">
-                  <img
+                  <ProjectMedia
                     src={proj.image}
                     alt={proj.name}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"

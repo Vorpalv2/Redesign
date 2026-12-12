@@ -18,7 +18,10 @@ import {
   User,
   FolderKanban,
 } from "lucide-react";
+import { upload as uploadBlobDirect } from "@vercel/blob/client";
 import { Wordmark } from "@/components/Wordmark";
+import { ProjectMedia } from "@/components/ProjectMedia";
+import { isVideoMediaUrl } from "@/lib/media";
 import { authClient } from "@/lib/auth-client";
 
 export interface AdminProfileData {
@@ -118,6 +121,23 @@ export function AdminDashboardClient({
   };
 
   const uploadToBlob = async (file: File, folder: "profile" | "projects") => {
+    const safeName = (file.name || `upload-${Date.now()}`)
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]+/g, "-")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "")
+      .slice(0, 80);
+
+    // Direct browser-to-Blob upload supports up to 50 MB videos (bypasses 4.5 MB serverless limit)
+    if (folder === "projects") {
+      const blob = await uploadBlobDirect(`portfolio/projects/${safeName}`, file, {
+        access: "public",
+        handleUploadUrl: "/api/admin/blob-upload",
+        clientPayload: "projects",
+      });
+      return blob.url;
+    }
+
     const fd = new FormData();
     fd.append("file", file);
     fd.append("folder", folder);
@@ -197,7 +217,9 @@ export function AdminDashboardClient({
     try {
       const url = await uploadToBlob(file, "projects");
       updateLocalProject(projectId, { imageUrl: url });
-      notify("Image uploaded to Vercel Blob! Click Save Project to publish.");
+      notify(
+        `${isVideoMediaUrl(url) ? "Video" : "Image"} uploaded to Vercel Blob! Click Save Project to publish.`
+      );
     } catch (err) {
       notify(err instanceof Error ? err.message : "Upload failed");
     } finally {
@@ -599,11 +621,18 @@ export function AdminDashboardClient({
                         : "border-crimson/15 hover:border-crimson/45"
                     }`}
                   >
-                    <img
-                      src={proj.imageUrl}
-                      alt={proj.name}
-                      className="w-14 h-12 object-cover border border-crimson/15 shrink-0 bg-obsidian"
-                    />
+                    <div className="relative w-14 h-12 border border-crimson/15 shrink-0 bg-obsidian overflow-hidden">
+                      <ProjectMedia
+                        src={proj.imageUrl}
+                        alt={proj.name}
+                        className="w-full h-full object-cover"
+                      />
+                      {isVideoMediaUrl(proj.imageUrl) && (
+                        <span className="absolute bottom-0.5 right-0.5 px-1 py-0.5 bg-crimson text-white font-mono text-[8px] leading-none uppercase">
+                          VID
+                        </span>
+                      )}
+                    </div>
                     <div className="min-w-0 flex-1">
                       <div className="font-mono text-[10px] text-crimson/60">
                         {String(idx + 1).padStart(2, "0")}.{" "}
@@ -670,21 +699,25 @@ export function AdminDashboardClient({
                     </div>
                   </div>
 
-                  {/* Image Preview + Vercel Blob Upload */}
+                  {/* Media Preview (Image or Video) + Vercel Blob Direct Upload */}
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 items-start">
-                    <div className="sm:col-span-5 aspect-[4/3] overflow-hidden border border-crimson/20 bg-obsidian flex items-center justify-center">
-                      <img
+                    <div className="relative sm:col-span-5 aspect-[4/3] overflow-hidden border border-crimson/20 bg-obsidian flex items-center justify-center">
+                      <ProjectMedia
                         src={selectedProject.imageUrl}
                         alt={selectedProject.name}
+                        controls={isVideoMediaUrl(selectedProject.imageUrl)}
                         className={
                           selectedProject.imageFit === "contain-dark"
                             ? "w-full h-full object-contain p-2"
                             : "w-full h-full object-cover"
                         }
                       />
+                      <span className="pointer-events-none absolute top-2 left-2 px-1.5 py-0.5 bg-obsidian/80 text-white font-mono text-[9px] uppercase tracking-wider border border-white/15">
+                        {isVideoMediaUrl(selectedProject.imageUrl) ? "VIDEO" : "IMAGE"}
+                      </span>
                     </div>
                     <div className="sm:col-span-7 space-y-3">
-                      <Field label="Vercel Blob Image URL">
+                      <Field label="Vercel Blob Media URL (Image or Video)">
                         <input
                           value={selectedProject.imageUrl}
                           onChange={(e) =>
@@ -700,11 +733,11 @@ export function AdminDashboardClient({
                         <span>
                           {uploadingProjectImg
                             ? "Uploading to Blob..."
-                            : "Upload New Image to Vercel Blob"}
+                            : "Upload Image or Video to Vercel Blob"}
                         </span>
                         <input
                           type="file"
-                          accept="image/jpeg,image/png,image/webp,image/avif"
+                          accept="image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm,video/quicktime"
                           onChange={(e) =>
                             handleProjectImageUpload(selectedProject.id, e)
                           }
@@ -712,6 +745,9 @@ export function AdminDashboardClient({
                           className="hidden"
                         />
                       </label>
+                      <p className="font-mono text-[10px] text-crimson/60">
+                        JPEG, PNG, WebP, AVIF · MP4, WebM, MOV up to 50 MB (videos auto-play muted &amp; looped)
+                      </p>
                     </div>
                   </div>
 

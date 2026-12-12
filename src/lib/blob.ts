@@ -8,7 +8,19 @@ export const ALLOWED_IMAGE_MIME_TYPES = new Set([
   "image/avif",
 ]);
 
+export const ALLOWED_VIDEO_MIME_TYPES = new Set([
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
+]);
+
+export const ALLOWED_PROJECT_MEDIA_MIME_TYPES = new Set([
+  ...ALLOWED_IMAGE_MIME_TYPES,
+  ...ALLOWED_VIDEO_MIME_TYPES,
+]);
+
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+export const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // 50 MB
 
 export type MediaFolder = "profile" | "projects";
 

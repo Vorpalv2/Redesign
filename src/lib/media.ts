@@ -49,6 +49,16 @@ function getBlobBaseUrl(): string {
   return raw.replace(/\/+$/, "");
 }
 
+const VIDEO_EXT_RE = /\.(mp4|webm|mov|m4v|ogv)(?:[?#].*)?$/i;
+
+/**
+ * Returns true if a media URL points to a supported web video file.
+ */
+export function isVideoMediaUrl(url: string | null | undefined): boolean {
+  if (!url) return false;
+  return VIDEO_EXT_RE.test(url.trim());
+}
+
 /**
  * Resolves either a known PortfolioMediaKey OR an arbitrary URL/path
  * (e.g. a full Vercel Blob URL returned from a future CMS/dashboard database).
