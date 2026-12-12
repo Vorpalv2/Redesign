@@ -5,12 +5,13 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { ArrowUpRight } from "lucide-react";
-import { PROFILE, SELECTED_PROJECTS } from "@/data/portfolio";
 import { LocalTime } from "./LocalTime";
+import { usePortfolioData } from "./PortfolioDataProvider";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export function HeroSection() {
+  const { profile: PROFILE, projects: SELECTED_PROJECTS } = usePortfolioData();
   const containerRef = useRef<HTMLElement>(null);
   const reelWrapRef = useRef<HTMLDivElement>(null);
   const mosaicTrackRef = useRef<HTMLDivElement>(null);
@@ -19,12 +20,12 @@ export function HeroSection() {
   // Cycle the featured showcase frame
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) return;
+    if (reduced || SELECTED_PROJECTS.length === 0) return;
     const id = window.setInterval(() => {
       setActiveReelIdx((prev) => (prev + 1) % SELECTED_PROJECTS.length);
     }, 3400);
     return () => window.clearInterval(id);
-  }, []);
+  }, [SELECTED_PROJECTS.length]);
 
   useGSAP(
     () => {
@@ -119,7 +120,7 @@ export function HeroSection() {
     { scope: containerRef }
   );
 
-  const activeProject = SELECTED_PROJECTS[activeReelIdx];
+  const activeProject = SELECTED_PROJECTS[activeReelIdx % SELECTED_PROJECTS.length] ?? SELECTED_PROJECTS[0];
 
   return (
     <section

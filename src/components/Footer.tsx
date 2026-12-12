@@ -1,17 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { PROFILE } from "@/data/portfolio";
 import { LocalTime } from "./LocalTime";
 import { Wordmark } from "./Wordmark";
 import { StickerThoughtPopover } from "./StickerThoughtPopover";
-
-const SOCIAL_LINKS = [
-  { label: "GitHub", href: PROFILE.links.github },
-  { label: "LinkedIn", href: PROFILE.links.linkedin },
-  { label: "Email", href: PROFILE.links.email },
-  { label: "Previous Portfolio", href: PROFILE.links.legacyPortfolio },
-];
+import { usePortfolioData } from "./PortfolioDataProvider";
 
 const SECTION_LINKS = [
   { label: "Process", href: "#process" },
@@ -22,6 +15,13 @@ const SECTION_LINKS = [
 ];
 
 export function Footer() {
+  const { profile: PROFILE } = usePortfolioData();
+  const SOCIAL_LINKS = [
+    { label: "GitHub", href: PROFILE.links.github },
+    { label: "LinkedIn", href: PROFILE.links.linkedin },
+    { label: "Email", href: PROFILE.links.email },
+    { label: "Previous Portfolio", href: PROFILE.links.legacyPortfolio },
+  ];
   const [thoughtOpen, setThoughtOpen] = useState(false);
   const footerStickerRef = useRef<HTMLButtonElement>(null);
 

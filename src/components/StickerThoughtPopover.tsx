@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Mail, X } from "lucide-react";
-import { PROFILE } from "@/data/portfolio";
+import { usePortfolioData } from "./PortfolioDataProvider";
 
 interface AnchorRect {
   left: number;
@@ -32,6 +32,7 @@ export function StickerThoughtPopover({
   anchorRef,
   direction,
 }: StickerThoughtPopoverProps) {
+  const { profile: PROFILE } = usePortfolioData();
   const popoverRef = useRef<HTMLDivElement>(null);
   const [anchor, setAnchor] = useState<AnchorRect | null>(null);
   const [vp, setVp] = useState({ w: 1440, h: 900 });
@@ -39,7 +40,9 @@ export function StickerThoughtPopover({
   const [senderName, setSenderName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
   const [messageText, setMessageText] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [copied, setCopied] = useState(false);
 
   // Measure the live sticker's exact viewport coordinates whenever opened or resized
@@ -132,22 +135,37 @@ export function StickerThoughtPopover({
     }
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setSubmitting(true);
+    setSubmitError("");
     const subjectLine = `Thought from ${senderName || "Portfolio Visitor"}`;
-    const bodyLines = [
-      senderName ? `Name: ${senderName}` : "",
-      senderEmail ? `Email: ${senderEmail}` : "",
-      "",
-      messageText,
-    ]
-      .filter((line, idx, arr) => line !== "" || (idx > 0 && arr[idx - 1] !== ""))
-      .join("\n");
 
-    window.location.href = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
-      subjectLine
-    )}&body=${encodeURIComponent(bodyLines)}`;
-    setSubmitted(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: senderName,
+          email: senderEmail,
+          subject: subjectLine,
+          message: messageText,
+        }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setSubmitError(json.error || "Could not send thought.");
+      } else {
+        setSubmitted(true);
+        setSenderName("");
+        setSenderEmail("");
+        setMessageText("");
+      }
+    } catch {
+      setSubmitError("Network error — please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return createPortal(
@@ -285,12 +303,24 @@ export function StickerThoughtPopover({
               aria-label="Your message"
               className="w-full px-3 py-2 rounded-2xl bg-white border border-crimson/25 text-[12.5px] text-crimson placeholder:text-crimson/45 focus:outline-none focus:border-crimson resize-none transition-colors"
             />
+            {submitError && (
+              <p className="text-[11.5px] text-crimson font-medium">
+                {submitError}
+              </p>
+            )}
             <button
               type="submit"
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-full bg-crimson text-white font-mono text-[10.5px] uppercase tracking-[0.12em] hover:bg-crimson-deep transition-colors shadow-[0_8px_18px_rgba(207,24,48,0.24)] cursor-pointer"
+              disabled={submitting}
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-full bg-crimson text-white font-mono text-[10.5px] uppercase tracking-[0.12em] hover:bg-crimson-deep disabled:opacity-60 transition-colors shadow-[0_8px_18px_rgba(207,24,48,0.24)] cursor-pointer"
             >
               <Mail className="w-3.5 h-3.5" strokeWidth={1.8} />
-              <span>{submitted ? "Mail Draft Opened ✓" : "Send Thought"}</span>
+              <span>
+                {submitting
+                  ? "Sending..."
+                  : submitted
+                    ? "Thought Sent ✓"
+                    : "Send Thought"}
+              </span>
             </button>
           </form>
 

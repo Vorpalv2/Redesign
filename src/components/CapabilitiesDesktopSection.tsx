@@ -13,11 +13,10 @@ import {
 import {
   CAPABILITY_TICKETS,
   CapabilityTicket,
-  FAQ_LINES,
-  PROFILE,
   REPO_ARCHIVE,
   STACK_JSON,
 } from "@/data/portfolio";
+import { usePortfolioData } from "./PortfolioDataProvider";
 
 type DeviceKind = "macbook" | "iphone";
 
@@ -321,6 +320,7 @@ function WindowChrome({
  *   (desktop) or vintage light-blue smartphone (mobile) floating on pure `#FFFFFF` white!
  */
 export function CapabilitiesDesktopSection() {
+  const { profile: PROFILE, faqLines: FAQ_LINES } = usePortfolioData();
   const outerRef = useRef<HTMLElement>(null);
   const desktopStageRef = useRef<HTMLDivElement>(null);
   const topZRef = useRef<number>(45);

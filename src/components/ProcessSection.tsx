@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { PROCESS_STAGES, PROFILE } from "@/data/portfolio";
+import { PROCESS_STAGES } from "@/data/portfolio";
+import { usePortfolioData } from "./PortfolioDataProvider";
 
 /**
  * Exact Neutomni Process Section (Desktop + Mobile video parity):
@@ -16,6 +17,7 @@ import { PROCESS_STAGES, PROFILE } from "@/data/portfolio";
  *     right behind the rolling wheel!
  */
 export function ProcessSection() {
+  const { profile: PROFILE } = usePortfolioData();
   const outerRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);

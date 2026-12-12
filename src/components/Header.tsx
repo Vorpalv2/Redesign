@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PROFILE } from "@/data/portfolio";
 import { Wordmark } from "./Wordmark";
 import { LocalTime } from "./LocalTime";
 import { StickerThoughtPopover } from "./StickerThoughtPopover";
+import { usePortfolioData } from "./PortfolioDataProvider";
 
 const NAV_LINKS = [
   { label: "Process", href: "#process" },
@@ -12,13 +12,6 @@ const NAV_LINKS = [
   { label: "Capabilities", href: "#capabilities" },
   { label: "Desktop", href: "#desktop" },
   { label: "Contact", href: "#contact" },
-];
-
-const MOBILE_SOCIALS = [
-  { label: "GitHub", href: PROFILE.links.github },
-  { label: "LinkedIn", href: PROFILE.links.linkedin },
-  { label: "Email", href: PROFILE.links.email },
-  { label: "Previous Portfolio", href: PROFILE.links.legacyPortfolio },
 ];
 
 /**
@@ -32,6 +25,13 @@ const MOBILE_SOCIALS = [
  *   collapsing cleanly to a compact fixed bar on scroll.
  */
 export function Header() {
+  const { profile: PROFILE } = usePortfolioData();
+  const MOBILE_SOCIALS = [
+    { label: "GitHub", href: PROFILE.links.github },
+    { label: "LinkedIn", href: PROFILE.links.linkedin },
+    { label: "Email", href: PROFILE.links.email },
+    { label: "Previous Portfolio", href: PROFILE.links.legacyPortfolio },
+  ];
   const [menuOpen, setMenuOpen] = useState(false);
   const [thoughtOpen, setThoughtOpen] = useState(false);
   const [scrollP, setScrollP] = useState(0);

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import gsap from "gsap";
 import { Mail } from "lucide-react";
-import { PROFILE } from "@/data/portfolio";
+import { usePortfolioData } from "./PortfolioDataProvider";
 
 const DESKTOP_CHECKPOINTS = [
   { progress: 0.0, sides: 4, rotation: 0 },
@@ -76,6 +76,7 @@ function interpolateShape(
  * - Touch/pointer drag mode on tablet/mobile (`<= 991px`)
  */
 export function ContactMorphSection() {
+  const { profile: PROFILE } = usePortfolioData();
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const svgWrapRef = useRef<HTMLDivElement>(null);
@@ -88,7 +89,9 @@ export function ContactMorphSection() {
   const [senderName, setSenderName] = useState("");
   const [senderEmail, setSenderEmail] = useState("");
   const [messageText, setMessageText] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   // Allow any section (e.g. Driving Training Simulator "Contact" CTA) to open the contact modal
   useEffect(() => {
@@ -339,26 +342,39 @@ export function ContactMorphSection() {
     }
   };
 
-  const handleFormSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setSubmitting(true);
+    setSubmitError("");
     const subjectLine = inquirySubject
       ? `Inquiry: ${inquirySubject}`
       : `Portfolio Inquiry from ${senderName || "Visitor"}`;
-    const bodyLines = [
-      senderName ? `Name: ${senderName}` : "",
-      senderEmail ? `Email: ${senderEmail}` : "",
-      inquirySubject ? `Project: ${inquirySubject}` : "",
-      "",
-      messageText,
-    ]
-      .filter((line, idx, arr) => line !== "" || (idx > 0 && arr[idx - 1] !== ""))
-      .join("\n");
 
-    const mailtoUrl = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
-      subjectLine
-    )}&body=${encodeURIComponent(bodyLines)}`;
-    window.location.href = mailtoUrl;
-    setSubmitted(true);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: senderName,
+          email: senderEmail,
+          subject: subjectLine,
+          message: messageText,
+        }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !json.ok) {
+        setSubmitError(json.error || "Could not send message.");
+      } else {
+        setSubmitted(true);
+        setSenderName("");
+        setSenderEmail("");
+        setMessageText("");
+      }
+    } catch {
+      setSubmitError("Network error — please try again or email directly.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -561,13 +577,23 @@ export function ContactMorphSection() {
                     aria-label="Your message"
                     className="w-full px-3.5 py-2.5 bg-surface border border-crimson/20 text-[13px] text-crimson placeholder:text-crimson/45 focus:outline-none focus:border-crimson resize-none"
                   />
+                  {submitError && (
+                    <p className="text-[12px] text-crimson font-medium">
+                      {submitError}
+                    </p>
+                  )}
                   <button
                     type="submit"
-                    className="w-full flex items-center justify-center gap-2 py-2.5 bg-crimson text-white font-mono text-[11px] uppercase tracking-[0.12em] hover:bg-crimson-deep transition-colors cursor-pointer"
+                    disabled={submitting}
+                    className="w-full flex items-center justify-center gap-2 py-2.5 bg-crimson text-white font-mono text-[11px] uppercase tracking-[0.12em] hover:bg-crimson-deep disabled:opacity-60 transition-colors cursor-pointer"
                   >
                     <Mail className="w-4 h-4" strokeWidth={1.8} />
                     <span>
-                      {submitted ? "Mail Draft Opened ✓" : "Send Message"}
+                      {submitting
+                        ? "Sending..."
+                        : submitted
+                          ? "Message Sent ✓"
+                          : "Send Message"}
                     </span>
                   </button>
                 </form>

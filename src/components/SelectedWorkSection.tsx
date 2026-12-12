@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { ArrowUpRight, Code2, Mail } from "lucide-react";
-import { SELECTED_PROJECTS } from "@/data/portfolio";
+import { usePortfolioData } from "./PortfolioDataProvider";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -75,6 +75,7 @@ function CircularExploreCursor({
  * - Mobile: Touch-swipeable diagonal clip-path carousel with crimson oval `← 01 →` pill.
  */
 export function SelectedWorkSection() {
+  const { projects: SELECTED_PROJECTS } = usePortfolioData();
   const sectionRef = useRef<HTMLElement>(null);
   const desktopTrackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -208,7 +209,7 @@ export function SelectedWorkSection() {
         };
       });
     },
-    { scope: sectionRef }
+    { scope: sectionRef, dependencies: [SELECTED_PROJECTS.length] }
   );
 
   const jumpToDesktopSlide = (idx: number) => {
@@ -271,7 +272,9 @@ export function SelectedWorkSection() {
     }
   };
 
-  const activeProject = SELECTED_PROJECTS[activeIndex];
+  const activeProject =
+    SELECTED_PROJECTS[Math.min(activeIndex, Math.max(0, SELECTED_PROJECTS.length - 1))] ??
+    SELECTED_PROJECTS[0];
 
   const openContactForm = (subject?: string) => {
     window.dispatchEvent(
