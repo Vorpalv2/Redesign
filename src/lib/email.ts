@@ -1,7 +1,7 @@
 import "server-only";
 import { Resend } from "resend";
 
-const DEFAULT_ADMIN_EMAIL = "vorpalv2@yahoo.com";
+const DEFAULT_ADMIN_EMAIL = "aakashanand1995@gmail.com";
 
 export function getAdminEmail(): string {
   return (process.env.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).trim().toLowerCase();
