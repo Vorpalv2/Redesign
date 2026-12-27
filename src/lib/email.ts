@@ -7,6 +7,12 @@ export function getAdminEmail(): string {
   return (process.env.ADMIN_EMAIL || DEFAULT_ADMIN_EMAIL).trim().toLowerCase();
 }
 
+export function getOtpDeliveryEmail(): string {
+  return (process.env.RESEND_TO_EMAIL?.trim() || getAdminEmail())
+    .trim()
+    .toLowerCase();
+}
+
 function getResendClient(): Resend | null {
   const key = process.env.RESEND_API_KEY?.trim();
   if (!key) return null;

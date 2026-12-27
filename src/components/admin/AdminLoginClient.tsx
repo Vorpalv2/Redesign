@@ -10,9 +10,11 @@ import { Wordmark } from "@/components/Wordmark";
 export function AdminLoginClient({
   hasAdminAccount,
   adminEmail,
+  otpDeliveryEmail,
 }: {
   hasAdminAccount: boolean;
   adminEmail: string;
+  otpDeliveryEmail: string;
 }) {
   const router = useRouter();
   const [step, setStep] = useState<"credentials" | "otp">("credentials");
@@ -64,7 +66,7 @@ export function AdminLoginClient({
           return;
         }
         setStep("otp");
-        setInfo(`A 6-digit verification code was sent to ${email}.`);
+        setInfo(`A 6-digit verification code was sent to ${otpDeliveryEmail}.`);
         return;
       }
 
@@ -106,7 +108,7 @@ export function AdminLoginClient({
     if (res.error) {
       setError(res.error.message || "Could not resend code.");
     } else {
-      setInfo(`New 6-digit code sent to ${email}.`);
+      setInfo(`New 6-digit code sent to ${otpDeliveryEmail}.`);
     }
   };
 

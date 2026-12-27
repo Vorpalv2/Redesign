@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { count } from "drizzle-orm";
 import { getAdminSession } from "@/lib/auth";
-import { getAdminEmail } from "@/lib/email";
+import { getAdminEmail, getOtpDeliveryEmail } from "@/lib/email";
 import { getDb, isDatabaseConfigured } from "@/db";
 import { user } from "@/db/schema";
 import { AdminLoginClient } from "@/components/admin/AdminLoginClient";
@@ -35,6 +35,7 @@ export default async function AdminLoginPage() {
     <AdminLoginClient
       hasAdminAccount={hasAdminAccount}
       adminEmail={getAdminEmail()}
+      otpDeliveryEmail={getOtpDeliveryEmail()}
     />
   );
 }

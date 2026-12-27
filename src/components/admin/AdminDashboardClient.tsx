@@ -77,6 +77,7 @@ export function AdminDashboardClient({
   twoFactorEnabledInitial,
   resendConfigured,
   adminEmail,
+  otpDeliveryEmail,
 }: {
   initialProfile: AdminProfileData;
   initialProjects: AdminProjectData[];
@@ -84,6 +85,7 @@ export function AdminDashboardClient({
   twoFactorEnabledInitial: boolean;
   resendConfigured: boolean;
   adminEmail: string;
+  otpDeliveryEmail: string;
 }) {
   const router = useRouter();
   const [tab, setTab] = useState<TabKey>("profile");
@@ -945,6 +947,9 @@ export function AdminDashboardClient({
             <div className="p-4 bg-surface border border-crimson/15 space-y-1.5 text-[13px]">
               <div>
                 <strong>Owner Account:</strong> {adminEmail}
+              </div>
+              <div>
+                <strong>2FA Code Inbox:</strong> {otpDeliveryEmail}
               </div>
               <div>
                 <strong>Email OTP 2FA:</strong>{" "}

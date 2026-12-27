@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { asc, desc, eq } from "drizzle-orm";
 import { getAdminSession } from "@/lib/auth";
-import { getAdminEmail } from "@/lib/email";
+import { getAdminEmail, getOtpDeliveryEmail } from "@/lib/email";
 import { getDb } from "@/db";
 import { contactMessages, projects, siteProfile, user } from "@/db/schema";
 import { getStaticPortfolioFallback } from "@/lib/portfolio-data";
@@ -107,6 +107,7 @@ export default async function AdminPage() {
       twoFactorEnabledInitial={Boolean(userRows[0]?.twoFactorEnabled)}
       resendConfigured={Boolean(process.env.RESEND_API_KEY?.trim())}
       adminEmail={getAdminEmail()}
+      otpDeliveryEmail={getOtpDeliveryEmail()}
     />
   );
 }
